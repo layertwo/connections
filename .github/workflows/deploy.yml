@@ -30,7 +30,6 @@ on:
       - 'pyproject.toml'
   workflow_dispatch:
 
-
 concurrency:
   group: deploy
   cancel-in-progress: false
@@ -39,14 +38,12 @@ env:
   AWS_REGION: "us-east-1"
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write  # Required for OIDC authentication
 
     steps:
-
       - name: Checkout code
         uses: actions/checkout@v7
 
@@ -56,11 +53,22 @@ jobs:
           enable-cache: true
           cache-dependency-glob: 'uv.lock'
 
+      # A CDK-only commit reuses the rendered maps; anything that can change
+      # the output invalidates the key.
+      - name: Cache flight maps
+        id: maps
+        uses: actions/cache@v6
+        with:
+          path: output
+          key: maps-${{ hashFiles('flights/**', 'src/**', 'pyproject.toml', 'uv.lock') }}
+
       - name: Install dependencies
+        if: steps.maps.outputs.cache-hit != 'true'
         run: uv sync --python 3.14
 
       # Generate Flight Maps
       - name: Generate flight maps
+        if: steps.maps.outputs.cache-hit != 'true'
         run: |
           mkdir -p output
           uv run connections batch -d flights -o output
@@ -68,6 +76,7 @@ jobs:
 
       # Generate Index Page
       - name: Generate index page
+        if: steps.maps.outputs.cache-hit != 'true'
         run: uv run connections index -d output -o output/index.html
         continue-on-error: false
 
@@ -83,9 +92,51 @@ jobs:
         working-directory: cdk
         run: npm ci
 
-      - name: Build CDK application
+      # cdk.json runs the app through ts-node, so the emitted JS is never read.
+      - name: Typecheck CDK application
         working-directory: cdk
-        run: npm run build
+        run: npx tsc --noEmit
+
+      - name: CDK Synthesize
+        working-directory: cdk
+        run: npx cdk synth
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cdk-out
+          path: cdk/build/cdk.out
+          # Already contains a compressed asset zip; recompressing wastes time.
+          compression-level: 0
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write  # Required for OIDC authentication
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: 'npm'
+          cache-dependency-path: cdk/package-lock.json
+
+      # Deploy only reads the pre-synthesized assembly, so the CDK libraries
+      # are not installed here.
+      - name: Install CDK CLI
+        working-directory: cdk
+        run: npm ci --omit=dev
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: cdk-out
+          path: cdk/build/cdk.out
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
@@ -93,13 +144,11 @@ jobs:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: CDK Synthesize
-        working-directory: cdk
-        run: npx cdk synth
-
       - name: CDK Deploy
         working-directory: cdk
-        run: npx cdk deploy --all --require-approval never --outputs-file outputs.json
+        run: >-
+          npx cdk deploy --all --app build/cdk.out --require-approval never
+          --concurrency 2 --asset-parallelism --outputs-file outputs.json
 
       - name: Display deployment outputs
         working-directory: cdk

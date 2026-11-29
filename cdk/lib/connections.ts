@@ -1,7 +1,7 @@
+import {DnsValidatedCertificate} from "@layertwo/cdk-constructs";
 import {Construct} from "constructs";
 
 import {RemovalPolicy, Stack, StackProps} from "aws-cdk-lib";
-import {Certificate, CertificateValidation} from "aws-cdk-lib/aws-certificatemanager";
 import {
     CachePolicy,
     Distribution,
@@ -12,7 +12,7 @@ import {
 import {S3BucketOrigin} from "aws-cdk-lib/aws-cloudfront-origins";
 import {ARecord, HostedZone, RecordTarget} from "aws-cdk-lib/aws-route53";
 import {CloudFrontTarget} from "aws-cdk-lib/aws-route53-targets";
-import {BlockPublicAccess, Bucket} from "aws-cdk-lib/aws-s3";
+import {Bucket} from "aws-cdk-lib/aws-s3";
 import {BucketDeployment, Source} from "aws-cdk-lib/aws-s3-deployment";
 
 export interface ConnectionsStackProps extends StackProps {
@@ -37,9 +37,9 @@ export class ConnectionsStack extends Stack {
     private buildBucket(): Bucket {
         return new Bucket(this, "ConnectionsBucket", {
             bucketName: "layertwo-connections-maps",
-            blockPublicAccess: BlockPublicAccess.BLOCK_ALL,
             removalPolicy: RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE,
-            enforceSSL: true,
+            // Generated maps are reproducible; versions would only accrue storage.
+            versioned: false,
             minimumTLSVersion: 1.2,
         });
     }
@@ -51,10 +51,9 @@ export class ConnectionsStack extends Stack {
     }
 
     private buildDistribution(): Distribution {
-        // Do certificate validation via email
-        const certificate = new Certificate(this, "Certificate", {
+        const certificate = new DnsValidatedCertificate(this, "Certificate", {
             domainName: this.props.domainName,
-            validation: CertificateValidation.fromDns(this.hostedZone),
+            hostedZone: this.hostedZone,
         });
 
         const oac = new S3OriginAccessControl(this, "OAC", {

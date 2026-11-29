@@ -32,11 +32,22 @@ jobs:
           enable-cache: true
           cache-dependency-glob: 'uv.lock'
 
+      # A CDK-only change reuses the rendered maps; anything that can change
+      # the output invalidates the key.
+      - name: Cache flight maps
+        id: maps
+        uses: actions/cache@v6
+        with:
+          path: output
+          key: maps-${{ hashFiles('flights/**', 'src/**', 'pyproject.toml', 'uv.lock') }}
+
       - name: Install dependencies
+        if: steps.maps.outputs.cache-hit != 'true'
         run: uv sync --python 3.14
 
       # Generate Flight Maps
       - name: Generate flight maps
+        if: steps.maps.outputs.cache-hit != 'true'
         run: |
           mkdir -p output
           uv run connections batch -d flights -o output
@@ -44,6 +55,7 @@ jobs:
 
       # Generate Index Page
       - name: Generate index page
+        if: steps.maps.outputs.cache-hit != 'true'
         run: uv run connections index -d output -o output/index.html
         continue-on-error: false
 
@@ -59,9 +71,10 @@ jobs:
         working-directory: cdk
         run: npm ci
 
-      - name: Build CDK application
+      # cdk.json runs the app through ts-node, so the emitted JS is never read.
+      - name: Typecheck CDK application
         working-directory: cdk
-        run: npm run build
+        run: npx tsc --noEmit
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
