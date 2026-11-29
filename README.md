@@ -246,6 +246,7 @@ connections/
 
 ### Infrastructure Dependencies
 - **AWS CDK**: Infrastructure as code for S3 and CloudFront deployment
+- **@layertwo/cdk-constructs**: Secure CDK defaults, GitHub OIDC role and DNS-validated certificate
 - **Node.js**: Required for CDK deployment
 
 ## Examples
