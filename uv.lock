@@ -4,11 +4,14 @@ requires-python = ">=3.14"
 
 [[package]]
 name = "airports-py"
-version = "3.1.0"
+version = "3.2.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/20/24/2441356c09ea299c6422162395689f05d3b7d48d49d443c5a8f78696f005/airports_py-3.1.0.tar.gz", hash = "sha256:5022e093c2c61e8bb22c9375954dbb1ddbb58ddc69dacb2b2a2241e1f1a9feab", size = 1083458, upload-time = "2026-03-11T04:13:04.968Z" }
+dependencies = [
+    { name = "tzdata", marker = "sys_platform == 'win32'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9a/ca/b5415ff4040a43b257632bb47ec3b6941005b01bfc11c91b9081c80b62af/airports_py-3.2.0.tar.gz", hash = "sha256:245327f1a018298b8e8a10d33cfa1c62fe14558829a4ceb34d491e212ed2b078", size = 1262709, upload-time = "2026-12-04T03:15:56.49Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/08/33/73d1bb162fa1ea5066bccd468633d780ae76841cf78d414bfdee989cb562/airports_py-3.1.0-py3-none-any.whl", hash = "sha256:608db36e32b8c47eee52921d237c74b8034120c95e84740c5d4356012c52a012", size = 1074595, upload-time = "2026-03-11T04:13:02.403Z" },
+    { url = "https://files.pythonhosted.org/packages/88/17/0c92e8889c58384cfe648174fd1ade7fe07c728d96dcf507440c09666395/airports_py-3.2.0-py3-none-any.whl", hash = "sha256:b36b10eef43ea092127ad0a827f023884549dd382226cbfbc60f28fe46291917", size = 1254285, upload-time = "2026-12-04T03:15:55.008Z" },
 ]
 
 [[package]]
@@ -92,7 +95,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "airports-py", specifier = "==3.1.0" },
+    { name = "airports-py", specifier = "==3.2.0" },
     { name = "click", specifier = "==8.5.1" },
     { name = "geojson", specifier = "==3.3.0" },
     { name = "jinja2", specifier = "==3.1.6" },
@@ -642,4 +645,13 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e8/c4/ba2f8066cceb6f23394729afe52f3bf7adec04bf9ed2c820b39e19299111/sortedcontainers-2.4.0.tar.gz", hash = "sha256:25caa5a06cc30b6b83d11423433f65d1f9d76c4c6a0c90e3379eaa43b9bfdb88", size = 30594, upload-time = "2021-05-16T22:03:42.897Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/32/46/9cb0e58b2deb7f82b84065f37f3bffeb12413f947f9388e4cac22c4621ce/sortedcontainers-2.4.0-py2.py3-none-any.whl", hash = "sha256:a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0", size = 29575, upload-time = "2021-05-16T22:03:41.177Z" },
+]
+
+[[package]]
+name = "tzdata"
+version = "2026.6"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/7a/29/6a1391d31cd00ff9e927215a224a880e1e84e826b64ba80a499e51c074d8/tzdata-2026.6.tar.gz", hash = "sha256:85d2cd9c09f81f0bb29db27759fc83af4f1e620efb814f8c5bf8b4cc4feece6d", size = 201017, upload-time = "2026-10-28T09:57:09.137Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl", hash = "sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec", size = 348210, upload-time = "2026-10-28T09:57:07.276Z" },
 ]
