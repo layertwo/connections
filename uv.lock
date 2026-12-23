@@ -4,14 +4,14 @@ requires-python = ">=3.14"
 
 [[package]]
 name = "airports-py"
-version = "3.2.0"
+version = "4.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9a/ca/b5415ff4040a43b257632bb47ec3b6941005b01bfc11c91b9081c80b62af/airports_py-3.2.0.tar.gz", hash = "sha256:245327f1a018298b8e8a10d33cfa1c62fe14558829a4ceb34d491e212ed2b078", size = 1262709, upload-time = "2026-12-04T03:15:56.49Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/32/af/9ac45c8eb3b98758740662fc76a302f06786fe6279c37a522809ea61ebee/airports_py-4.0.0.tar.gz", hash = "sha256:d70f70b8fdcdd10499ab7304430770ddd5042da4ca3ad8b81edd9bed06c00565", size = 1298182, upload-time = "2026-12-23T17:56:47.044Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/88/17/0c92e8889c58384cfe648174fd1ade7fe07c728d96dcf507440c09666395/airports_py-3.2.0-py3-none-any.whl", hash = "sha256:b36b10eef43ea092127ad0a827f023884549dd382226cbfbc60f28fe46291917", size = 1254285, upload-time = "2026-12-04T03:15:55.008Z" },
+    { url = "https://files.pythonhosted.org/packages/b1/aa/1e21aab9ff3b524159dc6d76791ad2242e58a5186838e74bdd41fbfab150/airports_py-4.0.0-py3-none-any.whl", hash = "sha256:f6d42998ccd95187e69988116235606290ae42a8fd024ab67071de1434ccae7c", size = 1272480, upload-time = "2026-12-23T17:56:45.431Z" },
 ]
 
 [[package]]
@@ -100,7 +100,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "airports-py", specifier = "==3.2.0" },
+    { name = "airports-py", specifier = "==4.0.0" },
     { name = "click", specifier = "==8.5.1" },
     { name = "geojson", specifier = "==3.3.0" },
     { name = "jinja2", specifier = "==3.1.6" },
